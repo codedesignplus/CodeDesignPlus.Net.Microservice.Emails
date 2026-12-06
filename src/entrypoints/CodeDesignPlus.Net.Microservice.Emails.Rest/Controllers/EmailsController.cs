@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Microservice.Emails.Application.Emails.Commands.SendEmail;
 using CodeDesignPlus.Net.Microservice.Emails.Domain.Models;
 using CodeDesignPlus.Net.Microservice.Emails.Rest.DataTransferObjects;
@@ -16,6 +17,7 @@ namespace CodeDesignPlus.Net.Microservice.Emails.Rest.Controllers;
 /// <param name="mediator">Mediator instance for sending commands and queries.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Correos enviados")]
 public class EmailController(IMediator mediator) : ControllerBase
 {
     /// <summary>
@@ -29,6 +31,7 @@ public class EmailController(IMediator mediator) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A page of sent emails.</returns>
     [HttpGet]
+    [Description("Consultar los correos enviados")]
     [ProducesResponseType<Pagination<EmailsDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetEmails([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
     {
@@ -47,6 +50,7 @@ public class EmailController(IMediator mediator) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The sent email.</returns>
     [HttpGet("{id}")]
+    [Description("Consultar un correo enviado por id")]
     [ProducesResponseType<EmailsDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetEmailById(Guid id, CancellationToken cancellationToken)
     {
@@ -67,6 +71,7 @@ public class EmailController(IMediator mediator) : ControllerBase
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The email was handed to the provider and stored in the history.</returns>
     [HttpPost]
+    [Description("Enviar un correo con una plantilla")]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> SendEmail([FromForm] SendEmailDto data, CancellationToken cancellationToken)

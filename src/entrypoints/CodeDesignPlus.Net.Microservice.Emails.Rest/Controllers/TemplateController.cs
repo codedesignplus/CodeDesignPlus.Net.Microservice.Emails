@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Microservice.Emails.Application.Template.Commands.CreateTemplate;
 using CodeDesignPlus.Net.Microservice.Emails.Application.Template.Commands.DeleteTemplate;
 using CodeDesignPlus.Net.Microservice.Emails.Application.Template.Commands.GenerateHtmlWithAI;
@@ -21,6 +22,7 @@ namespace CodeDesignPlus.Net.Microservice.Emails.Rest.Controllers;
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Plantillas de correo")]
 public class TemplateController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
@@ -34,6 +36,7 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The templates of the tenant.</returns>
     [HttpGet]
+    [Description("Consultar las plantillas de la copropiedad")]
     [ProducesResponseType<Pagination<TemplateDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTemplates([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
     {
@@ -52,6 +55,7 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The active system templates.</returns>
     [HttpGet("system")]
+    [Description("Consultar las plantillas del sistema")]
     [ProducesResponseType<List<TemplateDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetSystemTemplates(CancellationToken cancellationToken)
     {
@@ -71,6 +75,7 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The template.</returns>
     [HttpGet("{id}")]
+    [Description("Consultar una plantilla por id")]
     [ProducesResponseType<TemplateDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTemplateById(Guid id, CancellationToken cancellationToken)
     {
@@ -90,6 +95,7 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The template was created.</returns>
     [HttpPost]
+    [Description("Crear una plantilla")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateTemplate([FromBody] CreateTemplateDto data, CancellationToken cancellationToken)
     {
@@ -110,6 +116,7 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The template was updated.</returns>
     [HttpPut("{id}")]
+    [Description("Actualizar una plantilla")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateTemplate(Guid id, [FromBody] UpdateTemplateDto data, CancellationToken cancellationToken)
     {
@@ -131,6 +138,7 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The template was deleted.</returns>
     [HttpDelete("{id}")]
+    [Description("Eliminar una plantilla")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteTemplate(Guid id, CancellationToken cancellationToken)
     {
@@ -151,6 +159,7 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The HTML the model wrote.</returns>
     [HttpPost("ai/generate")]
+    [Description("Generar el HTML de una plantilla con IA")]
     [ProducesResponseType<GenerateHtmlWithAIResult>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GenerateHtmlWithAI([FromBody] GenerateHtmlWithAIDto data, CancellationToken cancellationToken)
     {
