@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 COPY ["nuget.config", "nuget.config"]
@@ -19,31 +19,19 @@ RUN dotnet publish "./entrypoints/CodeDesignPlus.Net.Microservice.Emails.Rest/Co
     /p:UseAppHost=false \
     /p:PublishReadyToRun=true
 
-FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS final
 WORKDIR /app
 EXPOSE 5000
 
-# Install Chromium and dependencies for PuppeteerSharp
-RUN apt-get update && apt-get install -y \
+# Chromium and fonts for PuppeteerSharp (the PDFs). The image is Alpine: apk, not apt.
+RUN apk add --no-cache \
     chromium \
-    fonts-liberation \
-    libappindicator3-1 \
-    libasound2 \
-    libatk-bridge2.0-0 \
-    libatk1.0-0 \
-    libcups2 \
-    libdbus-1-3 \
-    libdrm2 \
-    libgbm1 \
-    libgtk-3-0 \
-    libnspr4 \
-    libnss3 \
-    libx11-xcb1 \
-    libxcomposite1 \
-    libxdamage1 \
-    libxrandr2 \
-    xdg-utils \
-    && rm -rf /var/lib/apt/lists/*
+    nss \
+    freetype \
+    harfbuzz \
+    ca-certificates \
+    font-liberation \
+    font-freefont
 
 ENV DOTNET_RUNNING_IN_CONTAINER=true \
     DOTNET_GCDynamicAdaptationMode=1 \

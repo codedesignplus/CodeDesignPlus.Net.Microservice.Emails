@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using CodeDesignPlus.Net.Microservice.Emails.Application.Emails.Commands.SendEmail;
 using CodeDesignPlus.Net.Microservice.Emails.Application.User.Commands.SendMailWelcomeToTenant;
 using CodeDesignPlus.Net.Microservice.Emails.Domain.Enums;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.Application.Test.User;
 
@@ -34,8 +34,8 @@ public class SendMailWelcomeToTenantCommandHandlerTest
         var mediator = new Mock<IMediator>();
         mediator
             .Setup(m => m.Send(It.IsAny<SendEmailCommand>(), It.IsAny<CancellationToken>()))
-            .Callback<SendEmailCommand, CancellationToken>((c, _) => sent = c)
-            .Returns(Task.CompletedTask);
+            .Callback<ICommand<Unit>, CancellationToken>((c, _) => sent = (SendEmailCommand)c)
+            .Returns(new ValueTask<Unit>(Unit.Value));
 
         var handler = new SendMailWelcomeToTenantCommandHandler(repository.Object, mediator.Object);
         var command = new SendMailWelcomeToTenantCommand(
@@ -56,7 +56,7 @@ public class SendMailWelcomeToTenantCommandHandlerTest
         var command = new SendMailWelcomeToTenantCommand(
             Guid.NewGuid(), "buyer@example.com", "Buyer", Guid.NewGuid(), "Conjunto Prueba", ByPurchase: true);
 
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(command, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
 
         Assert.Equal(Errors.TemplateTenantReadyNotFound.GetCode(), exception.Code);
     }

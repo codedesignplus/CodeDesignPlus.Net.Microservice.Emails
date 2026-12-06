@@ -79,7 +79,7 @@ public class EmailHistoryIsScopedToTheTenantTest
         repository.Setup(x => x.FindAsync<EmailsAggregate>(email.Id, It.IsAny<CancellationToken>())).ReturnsAsync(email);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() =>
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await
             new GetEmailsByIdQueryHandler(repository.Object, Mapper(), cache.Object, User(Acacias))
                 .Handle(new GetEmailsByIdQuery(email.Id), CancellationToken.None));
 
@@ -96,7 +96,7 @@ public class EmailHistoryIsScopedToTheTenantTest
         repository.Setup(x => x.FindAsync<EmailsAggregate>(email.Id, It.IsAny<CancellationToken>())).ReturnsAsync(email);
 
         // Act & Assert
-        await Assert.ThrowsAsync<CodeDesignPlusException>(() =>
+        await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await
             new GetEmailsByIdQueryHandler(repository.Object, Mapper(), cache.Object, User(Acacias))
                 .Handle(new GetEmailsByIdQuery(email.Id), CancellationToken.None));
     }

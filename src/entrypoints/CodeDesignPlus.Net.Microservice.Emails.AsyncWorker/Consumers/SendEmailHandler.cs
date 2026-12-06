@@ -5,7 +5,7 @@ using CodeDesignPlus.Net.Microservice.Emails.Domain.Models;
 using CodeDesignPlus.Net.Microservice.Emails.Domain.Repositories;
 using CodeDesignPlus.Net.Microservice.Emails.Domain.ValueObjects;
 using CodeDesignPlus.Net.File.Storage.Abstractions;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.Consumers;
 

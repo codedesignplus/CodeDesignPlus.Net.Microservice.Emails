@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Emails.Application.Emails.Queries.GetEmailsById;
 
-public class GetEmailsByIdQueryHandler(IEmailsRepository repository, IMapper mapper, ICacheManager cacheManager, IUserContext user) : IRequestHandler<GetEmailsByIdQuery, EmailsDto>
+public class GetEmailsByIdQueryHandler(IEmailsRepository repository, IMapper mapper, ICacheManager cacheManager, IUserContext user) : IQueryHandler<GetEmailsByIdQuery, EmailsDto>
 {
-    public async Task<EmailsDto> Handle(GetEmailsByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<EmailsDto> Handle(GetEmailsByIdQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

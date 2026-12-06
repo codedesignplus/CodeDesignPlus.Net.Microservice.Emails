@@ -4,7 +4,7 @@ using CodeDesignPlus.Net.Microservice.Emails.Application.User.Commands.SendMailW
 using CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.Consumers;
 using CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Emails.Domain.Services;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.Test.Consumers;
 
@@ -103,8 +103,8 @@ public class SendMailWelcomeToTenantHandlerTest
 
         mediator
             .Setup(x => x.Send(It.IsAny<SendMailWelcomeToTenantCommand>(), It.IsAny<CancellationToken>()))
-            .Callback<SendMailWelcomeToTenantCommand, CancellationToken>((c, _) => sink.Add(c))
-            .Returns(Task.CompletedTask);
+            .Callback<ICommand<Unit>, CancellationToken>((c, _) => sink.Add((SendMailWelcomeToTenantCommand)c))
+            .Returns(new ValueTask<Unit>(Unit.Value));
 
         return mediator.Object;
     }

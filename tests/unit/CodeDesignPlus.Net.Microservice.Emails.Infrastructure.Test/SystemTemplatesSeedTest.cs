@@ -1,4 +1,4 @@
-using System.Text.Json;
+using Newtonsoft.Json.Linq;
 using CodeDesignPlus.Net.Microservice.Emails.Domain.Enums;
 using CodeDesignPlus.Net.Microservice.Emails.Infrastructure.Seeds;
 using Xunit;
@@ -19,10 +19,11 @@ public class SystemTemplatesSeedTest
         using var stream = typeof(SystemTemplateSeedService).Assembly.GetManifestResourceStream(resource)!;
 
         // Act
-        var notice = JsonDocument.Parse(stream).RootElement.EnumerateArray().Single(x => x.GetProperty("name").GetString() == "Notice");
+        using var reader = new StreamReader(stream);
+        var notice = JArray.Parse(reader.ReadToEnd()).Single(x => x["name"]!.Value<string>() == "Notice");
 
         // Assert
-        Assert.Equal(("{{subject}}", true), (notice.GetProperty("subject").GetString(), notice.GetProperty("body").GetString()!.Contains("{{content}}", StringComparison.Ordinal)));
+        Assert.Equal(("{{subject}}", true), (notice["subject"]!.Value<string>(), notice["body"]!.Value<string>()!.Contains("{{content}}", StringComparison.Ordinal)));
     }
 
     /// <summary>
@@ -36,8 +37,8 @@ public class SystemTemplatesSeedTest
         var templates = Templates();
 
         // Act
-        var receipt = templates.Single(x => x.GetProperty("name").GetString() == "SubscriptionReceipt");
-        var body = receipt.GetProperty("body").GetString()!;
+        var receipt = templates.Single(x => x["name"]!.Value<string>() == "SubscriptionReceipt");
+        var body = receipt["body"]!.Value<string>()!;
 
         // Assert
         Assert.True(Enum.TryParse<TypeTemplate>("SubscriptionReceipt", out _) && new[] { "{{price}}", "{{credit_applied}}", "{{amount_paid}}" }.All(x => body.Contains(x, StringComparison.Ordinal)));
@@ -50,11 +51,11 @@ public class SystemTemplatesSeedTest
     public void Seed_SubscriptionReceiptPlaceholders_AreDeclared()
     {
         // Arrange
-        var receipt = Templates().Single(x => x.GetProperty("name").GetString() == "SubscriptionReceipt");
-        var declared = receipt.GetProperty("variables").EnumerateArray().Select(x => x.GetString()).ToHashSet();
+        var receipt = Templates().Single(x => x["name"]!.Value<string>() == "SubscriptionReceipt");
+        var declared = receipt["variables"]!.Children().Select(x => x.Value<string>()).ToHashSet();
 
         // Act
-        var undeclared = System.Text.RegularExpressions.Regex.Matches(receipt.GetProperty("body").GetString()!, @"\{\{(\w+)\}\}")
+        var undeclared = System.Text.RegularExpressions.Regex.Matches(receipt["body"]!.Value<string>()!, @"\{\{(\w+)\}\}")
             .Select(match => match.Groups[1].Value)
             .Where(name => !declared.Contains(name))
             .ToList();
@@ -74,11 +75,11 @@ public class SystemTemplatesSeedTest
     public void Seed_LicenseReceipts_TakeTheTaxRowFromTheSender(string name)
     {
         // Arrange
-        var template = Templates().Single(x => x.GetProperty("name").GetString() == name);
+        var template = Templates().Single(x => x["name"]!.Value<string>() == name);
 
         // Act
-        var body = template.GetProperty("body").GetString()!;
-        var declared = template.GetProperty("variables").EnumerateArray().Any(x => x.GetString() == "tax_label");
+        var body = template["body"]!.Value<string>()!;
+        var declared = template["variables"]!.Children().Any(x => x.Value<string>() == "tax_label");
 
         // Assert
         Assert.Equal((true, false, true), (body.Contains("{{tax_label}}", StringComparison.Ordinal), body.Contains(">IVA", StringComparison.Ordinal), declared));
@@ -97,10 +98,10 @@ public class SystemTemplatesSeedTest
     public void Seed_LicenseReceipts_DoNotAppendTheCurrencyCodeToTheAmounts(string name)
     {
         // Arrange
-        var template = Templates().Single(x => x.GetProperty("name").GetString() == name);
+        var template = Templates().Single(x => x["name"]!.Value<string>() == name);
 
         // Act
-        var body = template.GetProperty("body").GetString()!;
+        var body = template["body"]!.Value<string>()!;
 
         // Assert
         Assert.DoesNotContain("{{currency}}", body, StringComparison.Ordinal);
@@ -114,7 +115,7 @@ public class SystemTemplatesSeedTest
     public void Seed_SubscriptionReceipt_TheCreditRowCanBeHidden()
     {
         // Arrange
-        var body = Templates().Single(x => x.GetProperty("name").GetString() == "SubscriptionReceipt").GetProperty("body").GetString()!;
+        var body = Templates().Single(x => x["name"]!.Value<string>() == "SubscriptionReceipt")["body"]!.Value<string>()!;
 
         // Act
         var row = body[body.LastIndexOf("<tr", body.IndexOf("Crédito aplicado", StringComparison.Ordinal), StringComparison.Ordinal)..body.IndexOf("Crédito aplicado", StringComparison.Ordinal)];
@@ -133,11 +134,11 @@ public class SystemTemplatesSeedTest
     public void Seed_SubscriptionTemplates_SayThePaidPeriod(string name)
     {
         // Arrange
-        var template = Templates().Single(x => x.GetProperty("name").GetString() == name);
+        var template = Templates().Single(x => x["name"]!.Value<string>() == name);
 
         // Act
-        var body = template.GetProperty("body").GetString()!;
-        var declared = template.GetProperty("variables").EnumerateArray().Any(x => x.GetString() == "period");
+        var body = template["body"]!.Value<string>()!;
+        var declared = template["variables"]!.Children().Any(x => x.Value<string>() == "period");
 
         // Assert
         Assert.Equal((true, true), (body.Contains("{{period}}", StringComparison.Ordinal), declared));
@@ -151,9 +152,9 @@ public class SystemTemplatesSeedTest
     public void Seed_SubscriptionChanged_ShowsPriceCreditAppliedAndAmountPaid()
     {
         // Arrange
-        var template = Templates().Single(x => x.GetProperty("name").GetString() == "SubscriptionChanged");
-        var body = template.GetProperty("body").GetString()!;
-        var declared = template.GetProperty("variables").EnumerateArray().Select(x => x.GetString()).ToHashSet();
+        var template = Templates().Single(x => x["name"]!.Value<string>() == "SubscriptionChanged");
+        var body = template["body"]!.Value<string>()!;
+        var declared = template["variables"]!.Children().Select(x => x.Value<string>()).ToHashSet();
 
         // Act
         var undeclared = System.Text.RegularExpressions.Regex.Matches(body, @"\{\{(\w+)\}\}").Select(match => match.Groups[1].Value).Where(name => !declared.Contains(name)).ToList();
@@ -170,7 +171,7 @@ public class SystemTemplatesSeedTest
     public void Seed_SubscriptionChanged_DoesNotPromiseASeparateEmail()
     {
         // Arrange
-        var body = Templates().Single(x => x.GetProperty("name").GetString() == "SubscriptionChanged").GetProperty("body").GetString()!;
+        var body = Templates().Single(x => x["name"]!.Value<string>() == "SubscriptionChanged")["body"]!.Value<string>()!;
 
         // Act
         var promises = body.Contains("correo separado", StringComparison.OrdinalIgnoreCase) || body.Contains("correo aparte", StringComparison.OrdinalIgnoreCase);
@@ -187,7 +188,7 @@ public class SystemTemplatesSeedTest
     public void Seed_PurchaseConfirmation_SaysTheReceiptIsAttached()
     {
         // Arrange
-        var body = Templates().Single(x => x.GetProperty("name").GetString() == "PurchaseConfirmation").GetProperty("body").GetString()!;
+        var body = Templates().Single(x => x["name"]!.Value<string>() == "PurchaseConfirmation")["body"]!.Value<string>()!;
 
         // Act
         var says = (body.Contains("correo separado", StringComparison.OrdinalIgnoreCase) || body.Contains("correo aparte", StringComparison.OrdinalIgnoreCase), body.Contains("El comprobante de pago va adjunto a este correo.", StringComparison.Ordinal));
@@ -204,7 +205,7 @@ public class SystemTemplatesSeedTest
     public void Seed_SubscriptionReceipt_AmountsDoNotWrap()
     {
         // Arrange
-        var body = Templates().Single(x => x.GetProperty("name").GetString() == "SubscriptionReceipt").GetProperty("body").GetString()!;
+        var body = Templates().Single(x => x["name"]!.Value<string>() == "SubscriptionReceipt")["body"]!.Value<string>()!;
 
         // Act
         var cells = System.Text.RegularExpressions.Regex.Matches(body, @"<td style=""[^""]*text-align: right;[^""]*"">\{\{(credit_applied|amount_paid|price|tax|subtotal)\}\}|<td style=""[^""]*text-align: right;[^""]*"">-\{\{credit_applied\}\}").Select(x => x.Value).ToList();
@@ -226,9 +227,9 @@ public class SystemTemplatesSeedTest
     public void Seed_LicenseTemplates_ShowThePackages(string name)
     {
         // Arrange
-        var template = Templates().Single(x => x.GetProperty("name").GetString() == name);
-        var body = template.GetProperty("body").GetString()!;
-        var declared = template.GetProperty("variables").EnumerateArray().Select(x => x.GetString()).ToHashSet();
+        var template = Templates().Single(x => x["name"]!.Value<string>() == name);
+        var body = template["body"]!.Value<string>()!;
+        var declared = template["variables"]!.Children().Select(x => x.Value<string>()).ToHashSet();
 
         // Act
         var undeclared = System.Text.RegularExpressions.Regex.Matches(body, @"\{\{(\w+)\}\}").Select(match => match.Groups[1].Value).Where(x => !declared.Contains(x)).ToList();
@@ -245,9 +246,9 @@ public class SystemTemplatesSeedTest
     public void Seed_SubscriptionPackagePurchased_ShowsPriceCreditAppliedAndAmountPaid()
     {
         // Arrange
-        var template = Templates().Single(x => x.GetProperty("name").GetString() == "SubscriptionPackagePurchased");
-        var body = template.GetProperty("body").GetString()!;
-        var declared = template.GetProperty("variables").EnumerateArray().Select(x => x.GetString()).ToHashSet();
+        var template = Templates().Single(x => x["name"]!.Value<string>() == "SubscriptionPackagePurchased");
+        var body = template["body"]!.Value<string>()!;
+        var declared = template["variables"]!.Children().Select(x => x.Value<string>()).ToHashSet();
 
         // Act
         var undeclared = System.Text.RegularExpressions.Regex.Matches(body, @"\{\{(\w+)\}\}").Select(match => match.Groups[1].Value).Where(x => !declared.Contains(x)).ToList();
@@ -263,7 +264,7 @@ public class SystemTemplatesSeedTest
     public void Seed_SubscriptionReceipt_TheLicenseRowsCanBeHidden()
     {
         // Arrange
-        var body = Templates().Single(x => x.GetProperty("name").GetString() == "SubscriptionReceipt").GetProperty("body").GetString()!;
+        var body = Templates().Single(x => x["name"]!.Value<string>() == "SubscriptionReceipt")["body"]!.Value<string>()!;
 
         // Act
         var hidden = System.Text.RegularExpressions.Regex.Matches(body, @"display: \{\{license_row_display\}\};").Count;
@@ -281,9 +282,9 @@ public class SystemTemplatesSeedTest
     public void Seed_PackageReceipt_ShowsBaseTaxTotalAndTerm()
     {
         // Arrange
-        var template = Templates().Single(x => x.GetProperty("name").GetString() == "PackageReceipt");
-        var body = template.GetProperty("body").GetString()!;
-        var declared = template.GetProperty("variables").EnumerateArray().Select(x => x.GetString()).ToHashSet();
+        var template = Templates().Single(x => x["name"]!.Value<string>() == "PackageReceipt");
+        var body = template["body"]!.Value<string>()!;
+        var declared = template["variables"]!.Children().Select(x => x.Value<string>()).ToHashSet();
 
         // Act
         var undeclared = System.Text.RegularExpressions.Regex.Matches(body, @"\{\{(\w+)\}\}").Select(match => match.Groups[1].Value).Where(x => !declared.Contains(x)).ToList();
@@ -299,7 +300,7 @@ public class SystemTemplatesSeedTest
     public void Seed_PackageReceipt_DoesNotListTheLicenseModules()
     {
         // Arrange
-        var body = Templates().Single(x => x.GetProperty("name").GetString() == "PackageReceipt").GetProperty("body").GetString()!;
+        var body = Templates().Single(x => x["name"]!.Value<string>() == "PackageReceipt")["body"]!.Value<string>()!;
 
         // Act
         var mentionsModules = body.Contains("{{modules_list}}", StringComparison.Ordinal) || body.Contains("Módulos", StringComparison.Ordinal);
@@ -316,7 +317,7 @@ public class SystemTemplatesSeedTest
     public void Seed_PackageReceipt_TheTaxRowCanBeHidden()
     {
         // Arrange
-        var body = Templates().Single(x => x.GetProperty("name").GetString() == "PackageReceipt").GetProperty("body").GetString()!;
+        var body = Templates().Single(x => x["name"]!.Value<string>() == "PackageReceipt")["body"]!.Value<string>()!;
 
         // Act
         var row = body[body.LastIndexOf("<tr", body.IndexOf("{{package_tax_label}}", StringComparison.Ordinal), StringComparison.Ordinal)..body.IndexOf("{{package_tax_label}}", StringComparison.Ordinal)];
@@ -338,11 +339,11 @@ public class SystemTemplatesSeedTest
     public void Seed_PurchaseEmails_SayWhenTheInvoiceGoesAttached(string name)
     {
         // Arrange
-        var template = Templates().Single(x => x.GetProperty("name").GetString() == name);
+        var template = Templates().Single(x => x["name"]!.Value<string>() == name);
 
         // Act
-        var body = template.GetProperty("body").GetString()!;
-        var declared = template.GetProperty("variables").EnumerateArray().Select(x => x.GetString()).ToList();
+        var body = template["body"]!.Value<string>()!;
+        var declared = template["variables"]!.Children().Select(x => x.Value<string>()).ToList();
 
         // Assert
         Assert.True(body.Contains("{{electronic_invoice_note}}", StringComparison.Ordinal) && declared.Contains("electronic_invoice_note"));
@@ -356,11 +357,11 @@ public class SystemTemplatesSeedTest
     public void Seed_SubscriptionInvoiceIssued_PlaceholdersAreDeclared()
     {
         // Arrange
-        var template = Templates().Single(x => x.GetProperty("name").GetString() == "SubscriptionInvoiceIssued");
-        var declared = template.GetProperty("variables").EnumerateArray().Select(x => x.GetString()).ToHashSet();
+        var template = Templates().Single(x => x["name"]!.Value<string>() == "SubscriptionInvoiceIssued");
+        var declared = template["variables"]!.Children().Select(x => x.Value<string>()).ToHashSet();
 
         // Act
-        var used = System.Text.RegularExpressions.Regex.Matches(template.GetProperty("subject").GetString() + template.GetProperty("body").GetString(), @"\{\{(\w+)\}\}")
+        var used = System.Text.RegularExpressions.Regex.Matches(template["subject"]!.Value<string>() + template["body"]!.Value<string>(), @"\{\{(\w+)\}\}")
             .Select(match => match.Groups[1].Value)
             .ToHashSet();
 
@@ -368,11 +369,13 @@ public class SystemTemplatesSeedTest
         Assert.True(used.Contains("invoice_number") && used.SetEquals(declared!));
     }
 
-    private static List<JsonElement> Templates()
+    private static List<JToken> Templates()
     {
         var resource = typeof(SystemTemplateSeedService).Assembly.GetManifestResourceNames().Single(x => x.EndsWith("system-templates.json", StringComparison.Ordinal));
         using var stream = typeof(SystemTemplateSeedService).Assembly.GetManifestResourceStream(resource)!;
 
-        return [.. JsonDocument.Parse(stream).RootElement.Clone().EnumerateArray()];
+        using var reader = new StreamReader(stream);
+
+        return [.. JArray.Parse(reader.ReadToEnd())];
     }
 }

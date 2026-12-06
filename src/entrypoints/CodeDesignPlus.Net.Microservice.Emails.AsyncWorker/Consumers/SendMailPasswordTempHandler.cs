@@ -1,6 +1,6 @@
 using CodeDesignPlus.Net.Microservice.Emails.Application.User.Commands.SendMailPasswordTemp;
 using CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.DomainEvents;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Logging;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.Consumers;

@@ -9,9 +9,9 @@ namespace CodeDesignPlus.Net.Microservice.Emails.Application.User.Commands.SendM
 /// Uses the <c>InvitationToOrganization</c> template — distinct from <c>PasswordTemp</c>
 /// which carries the Azure AD temporary password.
 /// </summary>
-public class SendMailWelcomeToTenantCommandHandler(ITemplateRepository templateRepository, IMediator mediator) : IRequestHandler<SendMailWelcomeToTenantCommand>
+public class SendMailWelcomeToTenantCommandHandler(ITemplateRepository templateRepository, IMediator mediator) : ICommandHandler<SendMailWelcomeToTenantCommand>
 {
-    public async Task Handle(SendMailWelcomeToTenantCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(SendMailWelcomeToTenantCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -40,5 +40,7 @@ public class SendMailWelcomeToTenantCommandHandler(ITemplateRepository templateR
             });
 
         await mediator.Send(sendMailCommand, cancellationToken);
+
+        return Unit.Value;
     }
 }

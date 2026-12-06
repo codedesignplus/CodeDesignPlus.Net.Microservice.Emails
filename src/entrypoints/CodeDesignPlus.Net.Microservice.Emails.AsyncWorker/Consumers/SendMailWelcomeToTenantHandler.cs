@@ -1,7 +1,7 @@
 using CodeDesignPlus.Net.Microservice.Emails.Application.User.Commands.SendMailWelcomeToTenant;
 using CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Emails.Domain.Services;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.Consumers;
 
@@ -27,6 +27,6 @@ public class SendMailWelcomeToTenantHandler(IMediator mediator) : IEventHandler<
             data.ByPurchase
         );
 
-        return mediator.Send(command, token);
+        return mediator.Send(command, token).AsTask();
     }
 }

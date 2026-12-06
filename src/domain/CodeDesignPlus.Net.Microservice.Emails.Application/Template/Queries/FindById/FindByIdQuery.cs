@@ -3,5 +3,5 @@ using CodeDesignPlus.Net.Microservice.Emails.Application.Template.DataTransferOb
 
 namespace CodeDesignPlus.Net.Microservice.Emails.Application.Template.Queries.FindById;
 
-public record FindByIdQuery(Guid Id) : IRequest<TemplateDto>;
+public record FindByIdQuery(Guid Id) : IQuery<TemplateDto>;
 

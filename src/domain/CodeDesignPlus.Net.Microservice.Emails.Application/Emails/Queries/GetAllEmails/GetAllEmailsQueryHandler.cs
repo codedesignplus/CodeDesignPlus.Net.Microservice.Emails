@@ -2,9 +2,9 @@ using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.Application.Emails.Queries.GetAllEmails;
 
-public class GetAllEmailsQueryHandler(IEmailsRepository repository, IMapper mapper, IUserContext user) : IRequestHandler<GetAllEmailsQuery, Pagination<EmailsDto>>
+public class GetAllEmailsQueryHandler(IEmailsRepository repository, IMapper mapper, IUserContext user) : IQueryHandler<GetAllEmailsQuery, Pagination<EmailsDto>>
 {
-    public async Task<Pagination<EmailsDto>> Handle(GetAllEmailsQuery request, CancellationToken cancellationToken)
+    public async ValueTask<Pagination<EmailsDto>> Handle(GetAllEmailsQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

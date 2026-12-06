@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Text.Json;
 using CodeDesignPlus.Net.Microservice.Emails.Domain;
 using CodeDesignPlus.Net.Microservice.Emails.Domain.Repositories;
 using Microsoft.Extensions.DependencyInjection;
@@ -110,7 +109,7 @@ public class SystemTemplateSeedService(
         using var reader = new StreamReader(stream!);
         var json = reader.ReadToEnd();
 
-        return System.Text.Json.JsonSerializer.Deserialize<T>(json, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase });
+        return JsonSerializer.Deserialize<T>(json);
     }
 }
 

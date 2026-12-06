@@ -9,9 +9,9 @@ namespace CodeDesignPlus.Net.Microservice.Emails.Application.Template.Commands.U
 /// Without it the next read served the previous version for five minutes, and whoever edited again overwrote their own
 /// change with it.
 /// </remarks>
-public class UpdateTemplateCommandHandler(ITemplateRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<UpdateTemplateCommand>
+public class UpdateTemplateCommandHandler(ITemplateRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<UpdateTemplateCommand>
 {
-    public async Task Handle(UpdateTemplateCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateTemplateCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -29,5 +29,7 @@ public class UpdateTemplateCommandHandler(ITemplateRepository repository, IUserC
         await cacheManager.RemoveAsync(TemplateCacheKey.For(aggregate.Tenant, aggregate.Id));
 
         await pubsub.PublishAsync(aggregate.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 }

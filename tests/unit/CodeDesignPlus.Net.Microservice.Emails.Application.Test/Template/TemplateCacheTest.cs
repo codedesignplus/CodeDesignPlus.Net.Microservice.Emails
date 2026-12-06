@@ -150,7 +150,7 @@ public class TemplateCacheTest
         SessionOf(OtherTenant);
 
         // Act
-        var error = await Assert.ThrowsAsync<CodeDesignPlusException>(() => new DeleteTemplateCommandHandler(repository.Object, user.Object, Mock.Of<IPubSub>(), cacheManager.Object).Handle(new DeleteTemplateCommand(copy.Id), CancellationToken.None));
+        var error = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await new DeleteTemplateCommandHandler(repository.Object, user.Object, Mock.Of<IPubSub>(), cacheManager.Object).Handle(new DeleteTemplateCommand(copy.Id), CancellationToken.None));
 
         // Assert
         Assert.Equal(AppErrors.TemplateNotFound.GetCode(), error.Code);
@@ -161,7 +161,7 @@ public class TemplateCacheTest
 
     private void SessionOf(Guid tenant) => user.SetupGet(x => x.Tenant).Returns(tenant);
 
-    private Task UpdateAsync(TemplateAggregate template) => new UpdateTemplateCommandHandler(repository.Object, user.Object, Mock.Of<IPubSub>(), cacheManager.Object).Handle(new UpdateTemplateCommand(template.Id, template.Name, template.Subject, "<p>El comprobante de pago va adjunto a este correo.</p>", [], [], template.From, template.Alias, true, null), CancellationToken.None);
+    private Task UpdateAsync(TemplateAggregate template) => new UpdateTemplateCommandHandler(repository.Object, user.Object, Mock.Of<IPubSub>(), cacheManager.Object).Handle(new UpdateTemplateCommand(template.Id, template.Name, template.Subject, "<p>El comprobante de pago va adjunto a este correo.</p>", [], [], template.From, template.Alias, true, null), CancellationToken.None).AsTask();
 
-    private Task<TemplateDto> FindAsync(Guid id) => new FindByIdQueryHandler(repository.Object, new Mapper(TypeAdapterConfig.GlobalSettings), cacheManager.Object, user.Object).Handle(new FindByIdQuery(id), CancellationToken.None);
+    private Task<TemplateDto> FindAsync(Guid id) => new FindByIdQueryHandler(repository.Object, new Mapper(TypeAdapterConfig.GlobalSettings), cacheManager.Object, user.Object).Handle(new FindByIdQuery(id), CancellationToken.None).AsTask();
 }

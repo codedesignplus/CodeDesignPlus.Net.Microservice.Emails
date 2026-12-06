@@ -4,14 +4,14 @@ using Microsoft.AspNetCore.Http;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.Application.Emails.Commands.SendEmail;
 
-public class SendEmailCommandHandler(IEmailsRepository repository, IPubSub pubsub, IUserContext user, IEmailSender emailSender) : IRequestHandler<SendEmailCommand>
+public class SendEmailCommandHandler(IEmailsRepository repository, IPubSub pubsub, IUserContext user, IEmailSender emailSender) : ICommandHandler<SendEmailCommand>
 {
     /// <summary>
     /// What the history keeps in place of the value of a sensitive variable.
     /// </summary>
     public const string MaskedValue = "••••••";
 
-    public async Task Handle(SendEmailCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(SendEmailCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -52,6 +52,8 @@ public class SendEmailCommandHandler(IEmailsRepository repository, IPubSub pubsu
         await repository.CreateAsync(aggregate, cancellationToken);
 
         await pubsub.PublishAsync(aggregate.GetAndClearEvents(), cancellationToken);
+
+        return Unit.Value;
     }
 
     private static Dictionary<string, string> Mask(Dictionary<string, string> values, List<string> sensitiveVariables)

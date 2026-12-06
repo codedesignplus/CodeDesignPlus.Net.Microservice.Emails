@@ -9,9 +9,9 @@ namespace CodeDesignPlus.Net.Microservice.Emails.Application.Template.Queries.Fi
 /// Another tenant's copy answers like one that does not exist, as <c>GetEmailsById</c> since pendings/680: the copy carries
 /// the tenant's own texts and attachments. The cache is looked up only under the session's tenant and the global owner.
 /// </remarks>
-public class FindByIdQueryHandler(ITemplateRepository repository, IMapper mapper, ICacheManager cacheManager, IUserContext user) : IRequestHandler<FindByIdQuery, TemplateDto>
+public class FindByIdQueryHandler(ITemplateRepository repository, IMapper mapper, ICacheManager cacheManager, IUserContext user) : IQueryHandler<FindByIdQuery, TemplateDto>
 {
-    public async Task<TemplateDto> Handle(FindByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<TemplateDto> Handle(FindByIdQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

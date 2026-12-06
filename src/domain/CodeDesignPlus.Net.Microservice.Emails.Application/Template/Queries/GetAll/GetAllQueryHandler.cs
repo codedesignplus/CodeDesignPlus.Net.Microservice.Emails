@@ -3,9 +3,9 @@ using CodeDesignPlus.Net.Microservice.Emails.Application.Template.DataTransferOb
 
 namespace CodeDesignPlus.Net.Microservice.Emails.Application.Template.Queries.GetAll;
 
-public class GetAllQueryHandler(ITemplateRepository repository, IMapper mapper, IUserContext userContext) : IRequestHandler<GetAllQuery, Pagination<TemplateDto>>
+public class GetAllQueryHandler(ITemplateRepository repository, IMapper mapper, IUserContext userContext) : IQueryHandler<GetAllQuery, Pagination<TemplateDto>>
 {
-    public async Task<Pagination<TemplateDto>> Handle(GetAllQuery request, CancellationToken cancellationToken)
+    public async ValueTask<Pagination<TemplateDto>> Handle(GetAllQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

@@ -3,5 +3,5 @@ using CodeDesignPlus.Net.Microservice.Emails.Application.Template.DataTransferOb
 
 namespace CodeDesignPlus.Net.Microservice.Emails.Application.Template.Queries.GetAll;
 
-public record GetAllQuery(C.Criteria Criteria) : IRequest<Pagination<TemplateDto>>;
+public record GetAllQuery(C.Criteria Criteria) : IQuery<Pagination<TemplateDto>>;
 

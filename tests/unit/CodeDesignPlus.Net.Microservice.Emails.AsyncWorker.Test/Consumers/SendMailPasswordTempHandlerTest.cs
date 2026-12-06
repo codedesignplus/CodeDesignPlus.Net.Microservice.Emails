@@ -1,7 +1,7 @@
 using CodeDesignPlus.Net.Microservice.Emails.Application.User.Commands.SendMailPasswordTemp;
 using CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.Consumers;
 using CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.DomainEvents;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.Test.Consumers;
 
@@ -29,8 +29,8 @@ public class SendMailPasswordTempHandlerTest
     {
         mediator
             .Setup(x => x.Send(It.IsAny<SendMailPasswordTempCommand>(), It.IsAny<CancellationToken>()))
-            .Callback<IRequest, CancellationToken>((c, _) => enviados.Add((SendMailPasswordTempCommand)c))
-            .Returns(Task.CompletedTask);
+            .Callback<ICommand<Unit>, CancellationToken>((c, _) => enviados.Add((SendMailPasswordTempCommand)c))
+            .Returns(new ValueTask<Unit>(Unit.Value));
     }
 
     [Fact]

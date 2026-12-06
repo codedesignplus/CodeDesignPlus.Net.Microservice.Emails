@@ -7,9 +7,9 @@ namespace CodeDesignPlus.Net.Microservice.Emails.Application.Template.Commands.G
 public class GeneratePdfCommandHandler(
     IMediator mediator,
     IPdfGenerator pdfGenerator
-) : IRequestHandler<GeneratePdfCommand, GeneratePdfResult>
+) : ICommandHandler<GeneratePdfCommand, GeneratePdfResult>
 {
-    public async Task<GeneratePdfResult> Handle(GeneratePdfCommand request, CancellationToken cancellationToken)
+    public async ValueTask<GeneratePdfResult> Handle(GeneratePdfCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
