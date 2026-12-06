@@ -11,8 +11,12 @@ using CodeDesignPlus.Net.Microservice.Emails.Application.Template.DataTransferOb
 namespace CodeDesignPlus.Net.Microservice.Emails.Rest.Controllers;
 
 /// <summary>
-/// Controller for managing the Templates.
+/// Email templates: the subject and the body, with variables as <c>{{name}}</c>, that emails are sent with. Each tenant
+/// keeps its own templates; the system templates of the platform are shared by every tenant.
 /// </summary>
+/// <remarks>
+/// The body is returned in Base64.
+/// </remarks>
 /// <param name="mediator">Mediator instance for sending commands and queries.</param>
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
 [Route("api/[controller]")]
@@ -20,11 +24,15 @@ namespace CodeDesignPlus.Net.Microservice.Emails.Rest.Controllers;
 public class TemplateController(IMediator mediator, IMapper mapper) : ControllerBase
 {
     /// <summary>
-    /// Get all Templates.
+    /// Lists the templates of the tenant
     /// </summary>
-    /// <param name="criteria">Criteria for filtering and sorting the Templates.</param>
+    /// <remarks>
+    /// Returns every active template of the tenant of the session in a single page; the filters, the order and the paging
+    /// of the query are not applied. The system templates are listed by <c>GET /api/Template/system</c>.
+    /// </remarks>
+    /// <param name="criteria">Filters, order and paging. Not applied.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Collection of Templates.</returns>
+    /// <returns>The templates of the tenant.</returns>
     [HttpGet]
     [ProducesResponseType<Pagination<TemplateDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTemplates([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
@@ -35,10 +43,14 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     }
 
     /// <summary>
-    /// Get all system templates (Tenant=null).
+    /// Lists the system templates
     /// </summary>
+    /// <remarks>
+    /// The templates of the platform, shared by every tenant: the temporary password, the invitation to a tenant, the
+    /// purchase receipts and other notices. Their <c>tenant</c> is <c>null</c>.
+    /// </remarks>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Collection of system templates.</returns>
+    /// <returns>The active system templates.</returns>
     [HttpGet("system")]
     [ProducesResponseType<List<TemplateDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetSystemTemplates(CancellationToken cancellationToken)
@@ -49,11 +61,15 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     }
 
     /// <summary>
-    /// Get a Template by its ID.
+    /// Gets a template
     /// </summary>
-    /// <param name="id">The unique identifier of the Template.</param>
+    /// <remarks>
+    /// Returns a template of the tenant of the session or a system template. A template of another tenant answers as if it
+    /// did not exist.
+    /// </remarks>
+    /// <param name="id">The identifier of the template.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The Template.</returns>
+    /// <returns>The template.</returns>
     [HttpGet("{id}")]
     [ProducesResponseType<TemplateDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetTemplateById(Guid id, CancellationToken cancellationToken)
@@ -64,12 +80,17 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     }
 
     /// <summary>
-    /// Create a new Template.
+    /// Creates a template
     /// </summary>
-    /// <param name="data">Data for creating the Template.</param>
+    /// <remarks>
+    /// The template belongs to the tenant of the session. The client generates the identifier, so the request can be sent
+    /// again safely after a network failure: a second request with the same identifier changes nothing.
+    /// </remarks>
+    /// <param name="data">The template.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The template was created.</returns>
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateTemplate([FromBody] CreateTemplateDto data, CancellationToken cancellationToken)
     {
         await mediator.Send(mapper.Map<CreateTemplateCommand>(data), cancellationToken);
@@ -78,13 +99,18 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     }
 
     /// <summary>
-    /// Update an existing Template.
+    /// Updates a template
     /// </summary>
-    /// <param name="id">The unique identifier of the Template.</param>
-    /// <param name="data">Data for updating the Template.</param>
+    /// <remarks>
+    /// Replaces the data of a template of the tenant of the session. A template of another tenant answers as if it did not
+    /// exist.
+    /// </remarks>
+    /// <param name="id">The identifier of the template.</param>
+    /// <param name="data">The new data of the template.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The template was updated.</returns>
     [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateTemplate(Guid id, [FromBody] UpdateTemplateDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -95,12 +121,17 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     }
 
     /// <summary>
-    /// Delete an existing Template.
+    /// Deletes a template
     /// </summary>
-    /// <param name="id">The unique identifier of the Template.</param>
+    /// <remarks>
+    /// The files attached to the template are released in the file storage. A template of another tenant answers as if it
+    /// did not exist.
+    /// </remarks>
+    /// <param name="id">The identifier of the template.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The template was deleted.</returns>
     [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteTemplate(Guid id, CancellationToken cancellationToken)
     {
         await mediator.Send(new DeleteTemplateCommand(id), cancellationToken);
@@ -109,12 +140,18 @@ public class TemplateController(IMediator mediator, IMapper mapper) : Controller
     }
 
     /// <summary>
-    /// Generate or modify template HTML using AI.
+    /// Writes the HTML of a template with AI
     /// </summary>
-    /// <param name="data">The AI generation request with prompt and current HTML.</param>
+    /// <remarks>
+    /// Sends the current HTML, the variables it may use and an instruction to an AI model, and returns the new HTML. The
+    /// template is not saved. When the generation fails the response is still 200, with <c>success</c> in <c>false</c>
+    /// and the current HTML.
+    /// </remarks>
+    /// <param name="data">The instruction, the current HTML and the variables.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The generated HTML and status message.</returns>
+    /// <returns>The HTML the model wrote.</returns>
     [HttpPost("ai/generate")]
+    [ProducesResponseType<GenerateHtmlWithAIResult>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GenerateHtmlWithAI([FromBody] GenerateHtmlWithAIDto data, CancellationToken cancellationToken)
     {
         var result = await mediator.Send(mapper.Map<GenerateHtmlWithAICommand>(data), cancellationToken);

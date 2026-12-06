@@ -7,7 +7,7 @@ using CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.Consumers;
 using CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Emails.Domain;
 using CodeDesignPlus.Net.Microservice.Emails.Domain.Repositories;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.Test.Consumers;
 
@@ -34,8 +34,8 @@ public class SendEmailHandlerTest
         SendEmailCommand? sent = null;
         var mediator = new Mock<IMediator>();
         mediator.Setup(x => x.Send(It.IsAny<SendEmailCommand>(), It.IsAny<CancellationToken>()))
-            .Callback<IRequest, CancellationToken>((c, _) => sent = (SendEmailCommand)c)
-            .Returns(Task.CompletedTask);
+            .Callback<ICommand<Unit>, CancellationToken>((c, _) => sent = (SendEmailCommand)c)
+            .Returns(new ValueTask<Unit>(Unit.Value));
 
         var handler = new SendEmailHandler(mediator.Object, new Mock<IFileStorage>().Object, templates.Object, Mock.Of<ILogger<SendEmailHandler>>());
 

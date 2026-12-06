@@ -1,7 +1,7 @@
 namespace CodeDesignPlus.Net.Microservice.Emails.Application.User.Commands.SendMailPasswordTemp;
 
 [DtoGenerator]
-public record SendMailPasswordTempCommand(Guid Id, string FirstName, string LastName, string? DisplayName, string Email, string Phone, string PasswordKey, string PasswordCipher, bool IsActive) : IRequest;
+public record SendMailPasswordTempCommand(Guid Id, string FirstName, string LastName, string? DisplayName, string Email, string Phone, string PasswordKey, string PasswordCipher, bool IsActive) : ICommand;
 
 public class Validator : AbstractValidator<SendMailPasswordTempCommand>
 {

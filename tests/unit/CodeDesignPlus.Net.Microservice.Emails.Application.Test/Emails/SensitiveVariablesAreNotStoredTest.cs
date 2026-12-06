@@ -120,7 +120,7 @@ public class SensitiveVariablesAreNotStoredTest
         var handler = new SendEmailCommandHandler(repository.Object, new Mock<IPubSub>().Object, user.Object, sender.Object);
 
         return handler.Handle(new SendEmailCommand(Guid.NewGuid(), Guid.NewGuid(), ["laura@kappali.com"], [], [], "-", [],
-            new Dictionary<string, string> { { "display_name", "Laura Gómez" }, { "password", Password } }, tenant), CancellationToken.None);
+            new Dictionary<string, string> { { "display_name", "Laura Gómez" }, { "password", Password } }, tenant), CancellationToken.None).AsTask();
     }
 
     private static string Decode(string base64) => Encoding.UTF8.GetString(Convert.FromBase64String(base64));

@@ -7,11 +7,11 @@ namespace CodeDesignPlus.Net.Microservice.Emails.Application.Template.Commands.G
 public class GenerateHtmlWithAICommandHandler(
     IAIService aiService,
     ILogger<GenerateHtmlWithAICommandHandler> logger
-) : IRequestHandler<GenerateHtmlWithAICommand, GenerateHtmlWithAIResult>
+) : ICommandHandler<GenerateHtmlWithAICommand, GenerateHtmlWithAIResult>
 {
     private const string AgentName = "EmailDesigner";
 
-    public async Task<GenerateHtmlWithAIResult> Handle(GenerateHtmlWithAICommand request, CancellationToken cancellationToken)
+    public async ValueTask<GenerateHtmlWithAIResult> Handle(GenerateHtmlWithAICommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

@@ -6,11 +6,11 @@ using Microsoft.Extensions.Options;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.Application.User.Commands.SendMailPasswordTemp;
 
-public class SendMailPasswordTempCommandHandler(ITemplateRepository templateRepository, IMediator mediator, IVaultTransit vaultTransit, IOptions<VaultOptions> options) : IRequestHandler<SendMailPasswordTempCommand>
+public class SendMailPasswordTempCommandHandler(ITemplateRepository templateRepository, IMediator mediator, IVaultTransit vaultTransit, IOptions<VaultOptions> options) : ICommandHandler<SendMailPasswordTempCommand>
 {
     private const string KEY_SECRET_CONTEXT = "vault_transit_password_temp";
 
-    public async Task Handle(SendMailPasswordTempCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(SendMailPasswordTempCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -41,5 +41,7 @@ public class SendMailPasswordTempCommandHandler(ITemplateRepository templateRepo
             });
 
         await mediator.Send(sendMailCommand, cancellationToken);
+
+        return Unit.Value;
     }
 }

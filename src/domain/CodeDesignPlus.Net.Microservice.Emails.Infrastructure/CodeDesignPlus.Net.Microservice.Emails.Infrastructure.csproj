@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -11,9 +11,11 @@
     <ProjectReference Include="..\CodeDesignPlus.Net.Microservice.Emails.Application\CodeDesignPlus.Net.Microservice.Emails.Application.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Azure.Identity" Version="1.14.2" />
-    <PackageReference Include="CodeDesignPlus.Net.File.Storage" Version="1.0.0-beta.14161" />
-    <PackageReference Include="Microsoft.Graph" Version="5.87.0" />
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="CodeDesignPlus.Net.File.Storage" Version="10.0.0-beta.86" />
+    <PackageReference Include="Microsoft.Graph" Version="5.105.0" />
+    <!-- Microsoft.Graph 5.105.0 still brings Microsoft.Kiota.Abstractions 1.21.x, vulnerable to GHSA-7j59-v9qr-6fq9 (fixed in 1.22.0). -->
+    <PackageReference Include="Microsoft.Kiota.Abstractions" Version="1.22.2" />
     <PackageReference Include="PuppeteerSharp" Version="21.1.0" />
   </ItemGroup>
   <ItemGroup>

@@ -3,9 +3,9 @@ using CodeDesignPlus.Net.Microservice.Emails.Domain.Services;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.Application.Template.Queries.RenderTemplate;
 
-public class RenderTemplateQueryHandler(ITemplateRepository templateRepository, IEmailSender emailSender, IUserContext userContext) : IRequestHandler<RenderTemplateQuery, RenderTemplateResult>
+public class RenderTemplateQueryHandler(ITemplateRepository templateRepository, IEmailSender emailSender, IUserContext userContext) : IQueryHandler<RenderTemplateQuery, RenderTemplateResult>
 {
-    public async Task<RenderTemplateResult> Handle(RenderTemplateQuery request, CancellationToken cancellationToken)
+    public async ValueTask<RenderTemplateResult> Handle(RenderTemplateQuery request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
