@@ -12,7 +12,7 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Azure.Identity" Version="1.21.0" />
-    <PackageReference Include="CodeDesignPlus.Net.File.Storage" Version="10.0.0-beta.238" />
+    <PackageReference Include="CodeDesignPlus.Net.File.Storage" Version="10.0.0-beta.253" />
     <PackageReference Include="Microsoft.Graph" Version="5.105.0" />
     <!-- Microsoft.Graph 5.105.0 still brings Microsoft.Kiota.Abstractions 1.21.x, vulnerable to GHSA-7j59-v9qr-6fq9 (fixed in 1.22.0). -->
     <PackageReference Include="Microsoft.Kiota.Abstractions" Version="1.22.2" />
