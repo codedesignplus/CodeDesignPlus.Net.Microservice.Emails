@@ -1,0 +1,12 @@
+# Excepciones al guardrail del estandar de dinero y de fechas.
+#
+# Cada linea es un patron literal que se compara contra "archivo:linea:contenido".
+# Toda excepcion lleva encima el porque. Si no sabe por que esta una linea aqui, no la imite:
+# averigue primero.
+
+# ─── Año del pie del correo de la contraseña temporal ───────────────────────────
+#
+# El usuario se crea sin copropiedad (UserCreatedDomainEvent no la trae), así que el correo es de la plataforma y no hay
+# calendario de copropiedad del que leer el año. UTC es a propósito, no un respaldo de la zona (Kappali pendings/793).
+# Si el evento llega a traer la copropiedad, el año sale de ITenantCalendar.TodayAsync y esta línea se borra.
+SendMailPasswordTemp/SendMailPasswordTempCommandHandler.cs:42:                { "current_year", SystemClock.Instance.GetCurrentInstant().InUtc().Year.ToString(System.Globalization.CultureInfo.InvariantCulture) },
