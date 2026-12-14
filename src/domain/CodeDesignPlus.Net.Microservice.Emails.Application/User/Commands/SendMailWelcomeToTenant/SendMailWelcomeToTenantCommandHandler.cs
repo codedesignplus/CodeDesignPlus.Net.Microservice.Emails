@@ -9,7 +9,11 @@ namespace CodeDesignPlus.Net.Microservice.Emails.Application.User.Commands.SendM
 /// Uses the <c>InvitationToOrganization</c> template — distinct from <c>PasswordTemp</c>
 /// which carries the Azure AD temporary password.
 /// </summary>
-public class SendMailWelcomeToTenantCommandHandler(ITemplateRepository templateRepository, IMediator mediator) : ICommandHandler<SendMailWelcomeToTenantCommand>
+/// <remarks>
+/// The year in the footer is the one of the tenant's calendar, not UTC's: on the night of December 31 in America UTC is
+/// already in the next year (Kappali pendings/793).
+/// </remarks>
+public class SendMailWelcomeToTenantCommandHandler(ITemplateRepository templateRepository, IMediator mediator, ITenantCalendar calendar) : ICommandHandler<SendMailWelcomeToTenantCommand>
 {
     public async ValueTask<Unit> Handle(SendMailWelcomeToTenantCommand request, CancellationToken cancellationToken)
     {
@@ -24,6 +28,8 @@ public class SendMailWelcomeToTenantCommandHandler(ITemplateRepository templateR
 
         ApplicationGuard.IsNull(template, missing);
 
+        var today = await calendar.TodayAsync(request.TenantId, cancellationToken);
+
         var sendMailCommand = new SendEmailCommand(
             request.Id,
             template.Id,
@@ -36,7 +42,7 @@ public class SendMailWelcomeToTenantCommandHandler(ITemplateRepository templateR
             {
                 { "display_name", request.DisplayName ?? request.Email },
                 { "organization_name", request.TenantName },
-                { "current_year", SystemClock.Instance.GetCurrentInstant().InUtc().Year.ToString() },
+                { "current_year", today.Year.ToString(System.Globalization.CultureInfo.InvariantCulture) },
             });
 
         await mediator.Send(sendMailCommand, cancellationToken);

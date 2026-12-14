@@ -37,7 +37,9 @@ public class SendMailPasswordTempCommandHandler(ITemplateRepository templateRepo
                 { "display_name", request.DisplayName ?? $"{request.FirstName} {request.LastName}" },
                 { "password", password },
                 { "login_app", "" },
-                { "current_year", SystemClock.Instance.GetCurrentInstant().InUtc().Year.ToString() },
+                // UTC on purpose, not as a fallback: the user is created without a tenant (UserCreatedDomainEvent carries none),
+                // so the email is the platform's and there is no tenant calendar to read (Kappali pendings/793).
+                { "current_year", SystemClock.Instance.GetCurrentInstant().InUtc().Year.ToString(System.Globalization.CultureInfo.InvariantCulture) },
             });
 
         await mediator.Send(sendMailCommand, cancellationToken);
