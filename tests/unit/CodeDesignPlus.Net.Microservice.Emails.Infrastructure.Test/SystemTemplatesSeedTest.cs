@@ -369,6 +369,74 @@ public class SystemTemplatesSeedTest
         Assert.True(used.Contains("invoice_number") && used.SetEquals(declared!));
     }
 
+    /// <summary>
+    /// Every email tells that it is automatic and who is behind Kappali, and declares exactly the variables it uses. The
+    /// receipts are PDF files, not emails: nobody can answer them.
+    /// </summary>
+    [Fact]
+    public void Seed_Emails_ShareTheFooterAndDeclareTheirVariables()
+    {
+        // Arrange
+        var templates = Templates();
+
+        // Act
+        var wrong = templates.Where(template =>
+        {
+            var name = template["name"]!.Value<string>()!;
+            var body = template["body"]!.Value<string>()!;
+            var used = System.Text.RegularExpressions.Regex.Matches(template["subject"]!.Value<string>() + body, @"\{\{(\w+)\}\}").Select(match => match.Groups[1].Value).ToHashSet();
+            var isReceipt = name.EndsWith("Receipt", StringComparison.Ordinal);
+
+            return !body.Contains("Kappali es un producto de ExcellenceForge.", StringComparison.Ordinal)
+                || body.Contains("Por favor, no lo respondas", StringComparison.Ordinal) == isReceipt
+                || !used.SetEquals(template["variables"]!.Children().Select(x => x.Value<string>()!));
+        }).Select(template => template["name"]!.Value<string>()).ToList();
+
+        // Assert
+        Assert.Empty(wrong);
+    }
+
+    /// <summary>
+    /// The sign-in button carries the address of Kappali: it used <c>login_app</c>, which arrived empty, so the button of the
+    /// temporary password did nothing.
+    /// </summary>
+    [Theory]
+    [InlineData("PasswordTemp")]
+    [InlineData("Welcome")]
+    [InlineData("InvitationToOrganization")]
+    [InlineData("TenantReady")]
+    public void Seed_SignInEmails_LinkToKappali(string name)
+    {
+        // Arrange
+        var body = Templates().Single(x => x["name"]!.Value<string>() == name)["body"]!.Value<string>()!;
+
+        // Act
+        var button = body[body.IndexOf("display: inline-block", StringComparison.Ordinal)..];
+        var opening = body[body.LastIndexOf("<a ", body.Length - button.Length, StringComparison.Ordinal)..];
+
+        // Assert
+        Assert.StartsWith("<a href=\"https://www.kappali.com\"", opening, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A receipt carries its logo inside: generating the PDF does not wait for the network.
+    /// </summary>
+    [Theory]
+    [InlineData("PurchaseReceipt")]
+    [InlineData("SubscriptionReceipt")]
+    [InlineData("PackageReceipt")]
+    public void Seed_Receipts_DoNotDownloadImages(string name)
+    {
+        // Arrange
+        var body = Templates().Single(x => x["name"]!.Value<string>() == name)["body"]!.Value<string>()!;
+
+        // Act
+        var downloads = body.Contains("src=\"http", StringComparison.Ordinal);
+
+        // Assert
+        Assert.False(downloads);
+    }
+
     private static List<JToken> Templates()
     {
         var resource = typeof(SystemTemplateSeedService).Assembly.GetManifestResourceNames().Single(x => x.EndsWith("system-templates.json", StringComparison.Ordinal));
