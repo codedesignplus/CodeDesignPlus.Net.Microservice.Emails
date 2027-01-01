@@ -12,7 +12,9 @@ public class FieldLengthTest
     public void Validators_FreeTextFields_UseStandardLengths()
     {
         var violations = StandardFieldLengths.FindViolations(
-            typeof(Application.Errors).Assembly);
+            typeof(Application.Errors).Assembly,
+            // El nombre de una imagen subida es el de su archivo, que llega hasta 255 caracteres.
+            "TemplateImageDto.Name");
 
         Assert.Empty(violations);
     }

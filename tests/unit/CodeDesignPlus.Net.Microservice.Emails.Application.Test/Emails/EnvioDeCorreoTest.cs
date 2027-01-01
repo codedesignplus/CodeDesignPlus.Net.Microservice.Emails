@@ -87,8 +87,11 @@ public class EnvioDeCorreoTest
         var contexto = new Mock<IUserContext>();
         contexto.SetupGet(x => x.Tenant).Returns(Guid.NewGuid());
 
+        var downloader = new Mock<IAttachmentDownloader>();
+        downloader.Setup(x => x.DownloadAsync(It.IsAny<TemplateAggregate>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+
         return (new SendEmailCommandHandler(repositorio.Object, new Mock<IPubSub>().Object,
-            contexto.Object, sender.Object), sender, enviado);
+            contexto.Object, sender.Object, downloader.Object), sender, enviado);
     }
 
     private static string Sustituir(string texto, Dictionary<string, string> valores)

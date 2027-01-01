@@ -53,6 +53,41 @@ public class AttachmentReleaseTest
         Assert.Null(Released(template));
     }
 
+    /// <summary>
+    /// The copy of a tenant refers to the file of the system template, which still uses it.
+    /// </summary>
+    [Fact]
+    public void Update_TenantCopyDropsAFileOfThePlatform_ReleasesOnlyItsOwn()
+    {
+        // Arrange
+        var logo = new FileAttachment(Guid.NewGuid(), "logo.png", FileAttachment.PlatformTarget);
+        var template = Template(Guid.NewGuid());
+        UpdateAttachments(template, [Terms, Rules, logo]);
+        template.GetAndClearEvents();
+
+        // Act
+        UpdateAttachments(template, [Terms]);
+
+        // Assert
+        Assert.Equal([Rules.Id], Released(template)!.Files);
+    }
+
+    [Fact]
+    public void Update_SystemTemplateDropsItsFile_ReleasesItInThePlatform()
+    {
+        // Arrange
+        var logo = new FileAttachment(Guid.NewGuid(), "logo.png", FileAttachment.PlatformTarget);
+        var template = Template(null);
+        UpdateAttachments(template, [logo]);
+        template.GetAndClearEvents();
+
+        // Act
+        UpdateAttachments(template, []);
+
+        // Assert
+        Assert.Equal([logo.Id], Released(template)!.Files);
+    }
+
     [Fact]
     public void Delete_SystemTemplate_ReleasesAllInThePlatform()
     {

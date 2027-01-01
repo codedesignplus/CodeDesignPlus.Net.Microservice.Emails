@@ -20,4 +20,8 @@ public class Errors: IErrorCodes
 
     public static readonly Error TemplateInvitationToOrganizationNotFound = new("210");
     public static readonly Error TemplateTenantReadyNotFound = new("211");
+
+    public static readonly Error TemplateImageSourceIsInvalid = new("212");
+    public static readonly Error TemplateImageLinkIsInvalid = new("213");
+    public static readonly Error TemplateHtmlNotGenerated = new("214");
 }

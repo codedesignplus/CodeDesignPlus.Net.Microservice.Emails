@@ -12,6 +12,9 @@
     "208": "User config template already exists",
     "209": "User config template not found",
     "210": "Template InvitationToOrganization not found",
-    "211": "Template TenantReady not found"
+    "211": "Template TenantReady not found",
+    "212": "The source of an image must be an https address or cid: followed by the identifier of an attachment.",
+    "213": "The link of an image must be an https or mailto address, or a variable of the template.",
+    "214": "The assistant could not generate the HTML. The template did not change; try again."
   }
 }

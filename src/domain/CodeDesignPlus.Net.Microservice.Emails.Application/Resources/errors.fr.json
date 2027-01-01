@@ -12,6 +12,9 @@
     "208": "Cet utilisateur a déjà ce modèle configuré.",
     "209": "Configuration de modèle de l'utilisateur introuvable.",
     "210": "Modèle d'invitation à l'organisation introuvable.",
-    "211": "Modèle d’avis de copropriété prête introuvable."
+    "211": "Modèle d’avis de copropriété prête introuvable.",
+    "212": "La source d’une image doit être une adresse https ou cid: suivi de l’identifiant d’une pièce jointe.",
+    "213": "Le lien d’une image doit être une adresse https ou mailto, ou une variable du modèle.",
+    "214": "L’assistant n’a pas pu générer le HTML. Le modèle n’a pas changé ; réessayez."
   }
 }

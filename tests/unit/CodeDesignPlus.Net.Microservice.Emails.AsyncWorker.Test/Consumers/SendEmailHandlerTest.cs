@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using CodeDesignPlus.Net.File.Storage.Abstractions;
 using CodeDesignPlus.Net.Microservice.Emails.Application.Emails.Commands.SendEmail;
 using CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.Consumers;
 using CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Emails.Domain;
 using CodeDesignPlus.Net.Microservice.Emails.Domain.Repositories;
+using CodeDesignPlus.Net.Microservice.Emails.Domain.Services;
 using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.AsyncWorker.Test.Consumers;
@@ -37,7 +37,7 @@ public class SendEmailHandlerTest
             .Callback<ICommand<Unit>, CancellationToken>((c, _) => sent = (SendEmailCommand)c)
             .Returns(new ValueTask<Unit>(Unit.Value));
 
-        var handler = new SendEmailHandler(mediator.Object, new Mock<IFileStorage>().Object, templates.Object, Mock.Of<ILogger<SendEmailHandler>>());
+        var handler = new SendEmailHandler(mediator.Object, Mock.Of<IAttachmentDownloader>(), templates.Object, Mock.Of<ILogger<SendEmailHandler>>());
 
         var data = new SendEmailDomainEvent(Guid.NewGuid(), "Notice", ["ana@kappali.com"], [], [],
             new Dictionary<string, string> { { "subject", "Asamblea" }, { "content", "Convocatoria" } }, [], Tenant);

@@ -12,6 +12,9 @@
     "208": "Esse usuário já tem esse modelo configurado.",
     "209": "Não encontramos a configuração de modelo do usuário.",
     "210": "Não encontramos o modelo de convite para a organização.",
-    "211": "Não encontramos o modelo do aviso de condomínio pronto."
+    "211": "Não encontramos o modelo do aviso de condomínio pronto.",
+    "212": "A origem de uma imagem deve ser um endereço https ou cid: seguido do identificador de um anexo.",
+    "213": "O link de uma imagem deve ser um endereço https ou mailto, ou uma variável do modelo.",
+    "214": "O assistente não conseguiu gerar o HTML. O modelo não mudou; tente novamente."
   }
 }

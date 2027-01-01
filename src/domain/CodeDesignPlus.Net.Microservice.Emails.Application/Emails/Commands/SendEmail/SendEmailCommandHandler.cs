@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace CodeDesignPlus.Net.Microservice.Emails.Application.Emails.Commands.SendEmail;
 
-public class SendEmailCommandHandler(IEmailsRepository repository, IPubSub pubsub, IUserContext user, IEmailSender emailSender) : ICommandHandler<SendEmailCommand>
+public class SendEmailCommandHandler(IEmailsRepository repository, IPubSub pubsub, IUserContext user, IEmailSender emailSender, IAttachmentDownloader downloader) : ICommandHandler<SendEmailCommand>
 {
     /// <summary>
     /// What the history keeps in place of the value of a sensitive variable.
@@ -32,7 +32,9 @@ public class SendEmailCommandHandler(IEmailsRepository repository, IPubSub pubsu
         var from = template.From;
         var alias = template.Alias;
         var isHtml = template.IsHtml;
-        var attachments = request.Attachments;
+        // Los archivos de la plantilla van en todo correo que sale con ella, lo pida quien lo pida: sin ellos, una imagen
+        // del cuerpo (cid:) llegaría rota.
+        var attachments = request.Attachments.Concat(await downloader.DownloadAsync(template, cancellationToken)).ToList();
 
         var message = EmailMessage.Create(subject, body, request.To, request.Cc, request.Bcc, from, alias, attachments, isHtml);
 

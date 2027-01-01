@@ -86,7 +86,10 @@ public class EmailSender(IGraphClient graphClient, IOptions<EmailOptions> option
         return [.. attachments.Select(attachment => new FileAttachment
         {
             Name = attachment.Name,
-            ContentType = "application/octet-stream",
+            // Una imagen incrustada necesita su tipo real para que el cliente la pinte en el cuerpo.
+            ContentType = attachment.IsInline ? attachment.ContentType : "application/octet-stream",
+            IsInline = attachment.IsInline,
+            ContentId = attachment.ContentId,
             ContentBytes = attachment.Content,
             Size = attachment.Content.Length
         }).Cast<Microsoft.Graph.Models.Attachment>()];

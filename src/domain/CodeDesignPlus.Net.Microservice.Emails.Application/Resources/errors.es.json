@@ -12,6 +12,9 @@
     "208": "Ese usuario ya tiene configurada esa plantilla.",
     "209": "No encontramos la configuración de plantilla del usuario.",
     "210": "No encontramos la plantilla de invitación a la organización.",
-    "211": "No encontramos la plantilla del aviso de copropiedad lista."
+    "211": "No encontramos la plantilla del aviso de copropiedad lista.",
+    "212": "El origen de una imagen debe ser una dirección https o cid: seguido del identificador de un adjunto.",
+    "213": "El enlace de una imagen debe ser una dirección https o mailto, o una variable de la plantilla.",
+    "214": "El asistente no pudo generar el HTML. La plantilla no cambió; inténtalo de nuevo."
   }
 }

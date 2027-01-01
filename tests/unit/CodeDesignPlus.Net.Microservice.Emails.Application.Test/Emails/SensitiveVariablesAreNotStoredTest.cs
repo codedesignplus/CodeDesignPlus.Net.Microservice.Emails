@@ -23,6 +23,7 @@ public class SensitiveVariablesAreNotStoredTest
 
     private readonly Mock<IEmailsRepository> repository = new();
     private readonly Mock<IEmailSender> sender = new();
+    private readonly Mock<IAttachmentDownloader> downloader = new();
     private EmailMessage? sent;
     private EmailsAggregate? stored;
 
@@ -38,6 +39,8 @@ public class SensitiveVariablesAreNotStoredTest
         repository.Setup(x => x.CreateAsync(It.IsAny<EmailsAggregate>(), It.IsAny<CancellationToken>()))
             .Callback((EmailsAggregate e, CancellationToken _) => stored = e)
             .Returns(Task.CompletedTask);
+
+        downloader.Setup(x => x.DownloadAsync(It.IsAny<TemplateAggregate>(), It.IsAny<CancellationToken>())).ReturnsAsync([Attachment.Create("terms.pdf", "application/pdf", [1])]);
 
         sender.Setup(x => x.BuildSubject(It.IsAny<string>(), It.IsAny<Dictionary<string, string>>()))
             .Returns((string s, Dictionary<string, string> v) => Replace(s, v));
@@ -74,6 +77,22 @@ public class SensitiveVariablesAreNotStoredTest
 
         // Assert
         Assert.Equal(Tenant, stored!.Tenant);
+    }
+
+    /// <summary>
+    /// Whoever asks for the email, it carries the files of the template: without them an image of the body arrives broken.
+    /// </summary>
+    [Fact]
+    public async Task Handle_FilesOfTheTemplate_GoWithTheEmail()
+    {
+        // Arrange
+        Accepts();
+
+        // Act
+        await Send(tenant: Tenant);
+
+        // Assert
+        Assert.Equal("terms.pdf", Assert.Single(sent!.Attachments).Name);
     }
 
     [Fact]
@@ -117,7 +136,7 @@ public class SensitiveVariablesAreNotStoredTest
         var user = new Mock<IUserContext>();
         user.SetupGet(x => x.Tenant).Returns(Guid.Empty);
 
-        var handler = new SendEmailCommandHandler(repository.Object, new Mock<IPubSub>().Object, user.Object, sender.Object);
+        var handler = new SendEmailCommandHandler(repository.Object, new Mock<IPubSub>().Object, user.Object, sender.Object, downloader.Object);
 
         return handler.Handle(new SendEmailCommand(Guid.NewGuid(), Guid.NewGuid(), ["laura@kappali.com"], [], [], "-", [],
             new Dictionary<string, string> { { "display_name", "Laura Gómez" }, { "password", Password } }, tenant), CancellationToken.None).AsTask();

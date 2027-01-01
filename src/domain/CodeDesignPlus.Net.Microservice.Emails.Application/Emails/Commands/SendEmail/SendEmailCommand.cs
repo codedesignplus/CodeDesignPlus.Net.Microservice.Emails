@@ -11,7 +11,7 @@ namespace CodeDesignPlus.Net.Microservice.Emails.Application.Emails.Commands.Sen
 /// <param name="Cc">The addresses that receive a copy.</param>
 /// <param name="Bcc">The addresses that receive a hidden copy.</param>
 /// <param name="Subject">Required; the email goes out with the subject of the template.</param>
-/// <param name="Attachments">Files to attach to this email.</param>
+/// <param name="Attachments">Files to attach to this email, besides the ones of the template.</param>
 /// <param name="Values">The value of each variable of the template.</param>
 /// <param name="Tenant">
 /// The tenant that sends it. The worker has no tenant in its user context, so it passes the one of the event; without
